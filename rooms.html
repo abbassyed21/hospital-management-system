@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rooms &amp; Beds — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("rooms")) return;
+  HMS.renderShell("rooms", "Rooms & Beds", "Care · Ward capacity");
+
+  await HMS.initModule({
+    storeKey: "rooms",
+    label: "Room",
+    idPrefix: "RM",
+    addLabel: "Add room",
+    columns: [
+      { key:"id", label:"Room ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"ward", label:"Ward" },
+      { key:"type", label:"Type" },
+      { key:"capacity", label:"Capacity", render: r=>`<span class="mono">${r.occupied}/${r.capacity}</span>` },
+      { key:"patient", label:"Current patient" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'Critical care':r.status==='warn'?'Monitored':'Available') },
+    ],
+    fields: [
+      { key:"ward", label:"Ward" },
+      { key:"type", label:"Room type" },
+      { key:"capacity", label:"Capacity", type:"number" },
+      { key:"occupied", label:"Currently occupied", type:"number" },
+      { key:"patient", label:"Current patient (or —)" },
+      { key:"status", label:"Status", type:"select", options:["ok","warn","crit"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

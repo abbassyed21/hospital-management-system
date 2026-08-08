@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointments — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("appointments")) return;
+  HMS.renderShell("appointments", "Appointments", "Care · Scheduling");
+  const doctors = await HMS.api.list("doctors").catch(()=>[]);
+
+  await HMS.initModule({
+    storeKey: "appointments",
+    label: "Appointment",
+    idPrefix: "AP",
+    addLabel: "Book appointment",
+    columns: [
+      { key:"id", label:"Booking ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"patient", label:"Patient" },
+      { key:"doctor", label:"Doctor" },
+      { key:"date", label:"Date", render: r=>`<span class="mono">${r.date}</span>` },
+      { key:"time", label:"Time", render: r=>`<span class="mono">${r.time}</span>` },
+      { key:"type", label:"Type" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'Urgent':r.status==='warn'?'New':'Confirmed') },
+    ],
+    fields: [
+      { key:"patient", label:"Patient name" },
+      { key:"doctor", label:"Doctor", type:"select", options: doctors.map(d=>d.name) },
+      { key:"date", label:"Date", type:"date" },
+      { key:"time", label:"Time", type:"time" },
+      { key:"type", label:"Visit type" },
+      { key:"status", label:"Status", type:"select", options:["ok","warn","crit"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patients — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("patients")) return;
+  HMS.renderShell("patients", "Patients", "Care · Patient records");
+  const doctors = await HMS.api.list("doctors").catch(()=>[]);
+
+  await HMS.initModule({
+    storeKey: "patients",
+    label: "Patient",
+    idPrefix: "PT",
+    addLabel: "Admit patient",
+    columns: [
+      { key:"id", label:"Patient ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"name", label:"Name", render: r=>`<div class="cell-primary">${HMS.esc(r.name)}</div><div class="cell-sub">${HMS.esc(r.age)} · ${HMS.esc(r.gender)}</div>` },
+      { key:"condition", label:"Condition" },
+      { key:"doctor", label:"Attending" },
+      { key:"ward", label:"Ward / Bed" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'Critical':r.status==='warn'?'Observation':'Stable') },
+    ],
+    fields: [
+      { key:"name", label:"Full name" },
+      { key:"age", label:"Age", type:"number" },
+      { key:"gender", label:"Gender", type:"select", options:["Female","Male","Other"] },
+      { key:"phone", label:"Phone" },
+      { key:"condition", label:"Condition / reason for admission" },
+      { key:"doctor", label:"Attending doctor", type:"select", options: doctors.map(d=>d.name) },
+      { key:"ward", label:"Ward / bed" },
+      { key:"status", label:"Status", type:"select", options:["ok","warn","crit"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

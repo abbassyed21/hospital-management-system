@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("staff")) return;
+  HMS.renderShell("staff", "Staff", "Care · Support staff");
+
+  await HMS.initModule({
+    storeKey: "staff",
+    label: "Staff member",
+    idPrefix: "ST",
+    addLabel: "Add staff",
+    columns: [
+      { key:"id", label:"Staff ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"name", label:"Name", render: r=>`<div class="cell-primary">${HMS.esc(r.name)}</div>` },
+      { key:"role", label:"Role" },
+      { key:"department", label:"Department" },
+      { key:"shift", label:"Shift" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='idle'?'Off shift':'On shift') },
+    ],
+    fields: [
+      { key:"name", label:"Full name" },
+      { key:"role", label:"Role" },
+      { key:"department", label:"Department" },
+      { key:"phone", label:"Phone" },
+      { key:"shift", label:"Shift", type:"select", options:["Day","Night","Rotating"] },
+      { key:"status", label:"Status", type:"select", options:["ok","idle"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

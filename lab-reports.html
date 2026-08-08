@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Reports — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("labReports")) return;
+  HMS.renderShell("lab-reports", "Lab Reports", "Care · Diagnostics");
+  const doctors = await HMS.api.list("doctors").catch(()=>[]);
+
+  await HMS.initModule({
+    storeKey: "labReports",
+    label: "Lab report",
+    idPrefix: "LB",
+    addLabel: "Log result",
+    columns: [
+      { key:"id", label:"Report ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"patient", label:"Patient" },
+      { key:"test", label:"Test", render: r=>`<div class="cell-primary">${HMS.esc(r.test)}</div><div class="cell-sub">${HMS.esc(r.result)}</div>` },
+      { key:"orderedBy", label:"Ordered by" },
+      { key:"date", label:"Date", render: r=>`<span class="mono">${r.date}</span>` },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'Flagged':r.status==='warn'?'Review':r.status==='pending'?'Pending':'Normal') },
+    ],
+    fields: [
+      { key:"patient", label:"Patient name" },
+      { key:"test", label:"Test name" },
+      { key:"orderedBy", label:"Ordered by", type:"select", options: doctors.map(d=>d.name) },
+      { key:"date", label:"Date", type:"date" },
+      { key:"result", label:"Result summary" },
+      { key:"status", label:"Status", type:"select", options:["ok","warn","crit","pending"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

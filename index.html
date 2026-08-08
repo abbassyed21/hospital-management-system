@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Sign in</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="auth-screen">
+  <aside class="auth-aside">
+    <div class="brand" style="padding:0;">
+      <svg width="34" height="34" viewBox="0 0 30 30" fill="none"><rect width="30" height="30" rx="8" fill="#EAF6F4"/><path d="M4 16h4l2-6 3 11 2.5-8L17 16h9" stroke="#0E3D3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="brand__name" style="color:#fff;">PULSE</div>
+        <div class="brand__tag">Hospital OS</div>
+      </div>
+    </div>
+
+    <div class="auth-aside__quote">
+      <svg class="auth-aside__trace" width="280" height="46" viewBox="0 0 280 46" fill="none">
+        <path d="M0 23 H70 L84 6 L100 40 L114 23 H160 L172 12 L184 34 L196 23 H280" stroke="#5FB3AC" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p>Every admission, chart, and bed status — read the same way a monitor reads a pulse: at a glance, always current.</p>
+      <span>PULSE HOSPITAL OS · WARD-LEVEL COORDINATION</span>
+    </div>
+
+    <div class="eyebrow" style="color:#8FBBB5;">© 2026 Pulse Hospital OS — internal staff tool</div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Sign in to your ward</h1>
+      <div class="sub">Sign in with a staff account. Tap a role below to try a demo account.</div>
+
+      <div class="role-picker" id="rolePicker">
+        <div class="role-chip" data-role="Administrator">Admin</div>
+        <div class="role-chip" data-role="Doctor">Doctor</div>
+        <div class="role-chip" data-role="Nurse / Staff">Staff</div>
+        <div class="role-chip" data-role="Receptionist">Front desk</div>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="loginName" placeholder="e.g. dr.malik" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        <div id="loginError" style="display:none;color:#C24444;font-size:13px;margin-bottom:8px;"></div>
+        <button type="submit" class="btn btn-primary">Sign in</button>
+      </form>
+
+      <div class="auth-demo">Connected to the Pulse API. Tap a role above to fill in that role's demo login, or use your own staff account.</div>
+      <div class="auth-foot">Pulse Hospital OS · staff &amp; administrative access only</div>
+    </div>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  // Demo credentials created by server/seed.js — one per role, for trying
+  // out the app without a real staff account.
+  const demoAccounts = {
+    "Administrator": { username: "admin", password: "admin123" },
+    "Doctor": { username: "dr.malik", password: "doctor123" },
+    "Nurse / Staff": { username: "nurse.noor", password: "staff123" },
+    "Receptionist": { username: "reception", password: "reception123" },
+  };
+
+  document.querySelectorAll(".role-chip").forEach(chip=>{
+    chip.addEventListener("click", ()=>{
+      document.querySelectorAll(".role-chip").forEach(c=>c.classList.remove("active"));
+      chip.classList.add("active");
+      const acc = demoAccounts[chip.dataset.role];
+      if(acc){
+        document.getElementById("loginName").value = acc.username;
+        document.getElementById("loginPass").value = acc.password;
+      }
+    });
+  });
+
+  document.getElementById("loginForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    const username = document.getElementById("loginName").value.trim();
+    const password = document.getElementById("loginPass").value;
+    const btn = e.target.querySelector("button[type=submit]");
+    const errBox = document.getElementById("loginError");
+    errBox.style.display = "none";
+    btn.disabled = true;
+    btn.textContent = "Signing in…";
+    try{
+      const { token, user, permissions } = await HMS.api.login(username, password);
+      HMS.session.set(token, user, permissions);
+      window.location.href = "dashboard.html";
+    }catch(err){
+      errBox.textContent = err.message || "Sign in failed.";
+      errBox.style.display = "block";
+      btn.disabled = false;
+      btn.textContent = "Sign in";
+    }
+  });
+</script>
+</body>
+</html>

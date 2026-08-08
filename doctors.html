@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctors — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("doctors")) return;
+  HMS.renderShell("doctors", "Doctors", "Care · Medical staff");
+
+  await HMS.initModule({
+    storeKey: "doctors",
+    label: "Doctor",
+    idPrefix: "DR",
+    addLabel: "Add doctor",
+    columns: [
+      { key:"id", label:"Staff ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"name", label:"Name", render: r=>`<div class="cell-primary">${HMS.esc(r.name)}</div><div class="cell-sub">${HMS.esc(r.email)}</div>` },
+      { key:"specialty", label:"Specialty" },
+      { key:"patients", label:"Patients" },
+      { key:"shift", label:"Shift" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'On call':r.status==='idle'?'Off duty':'Available') },
+    ],
+    fields: [
+      { key:"name", label:"Full name" },
+      { key:"specialty", label:"Specialty" },
+      { key:"phone", label:"Phone" },
+      { key:"email", label:"Email" },
+      { key:"patients", label:"Assigned patients", type:"number" },
+      { key:"shift", label:"Shift" },
+      { key:"status", label:"Status", type:"select", options:["ok","crit","idle"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>

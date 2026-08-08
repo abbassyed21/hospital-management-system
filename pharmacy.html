@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy — Pulse</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<script src="js/api.js"></script>
+<script src="js/shell.js"></script>
+<script>
+(async function(){
+  if(!HMS.requireAuth("medicines")) return;
+  HMS.renderShell("pharmacy", "Pharmacy", "Operations · Inventory");
+
+  await HMS.initModule({
+    storeKey: "medicines",
+    label: "Medicine",
+    idPrefix: "MD",
+    addLabel: "Add medicine",
+    columns: [
+      { key:"id", label:"Item ID", render: r=>`<span class="mono">${HMS.esc(r.id)}</span>` },
+      { key:"name", label:"Medicine" },
+      { key:"category", label:"Category" },
+      { key:"stock", label:"In stock", render: r=>`<span class="mono">${r.stock}</span>` },
+      { key:"reorder", label:"Reorder at", render: r=>`<span class="mono">${r.reorder}</span>` },
+      { key:"supplier", label:"Supplier" },
+      { key:"status", label:"Status", render: r=>HMS.statusDot(r.status, r.status==='crit'?'Low stock':r.status==='warn'?'Watch':'Stocked') },
+    ],
+    fields: [
+      { key:"name", label:"Medicine name" },
+      { key:"category", label:"Category" },
+      { key:"stock", label:"Units in stock", type:"number" },
+      { key:"reorder", label:"Reorder threshold", type:"number" },
+      { key:"supplier", label:"Supplier" },
+      { key:"status", label:"Status", type:"select", options:["ok","warn","crit"] },
+    ],
+  });
+})();
+</script>
+</body>
+</html>
